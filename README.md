@@ -1,5 +1,7 @@
 # glossa
 
+![glossa](assets/social-card.png)
+
 A Rust command-line tool that finds the translatable strings in your code, translates the missing ones through a provider you choose, checks each translation, and writes locale files.
 
 ## Status
