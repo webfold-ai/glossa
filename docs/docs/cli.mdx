@@ -1,0 +1,60 @@
+---
+title: CLI
+description: Every subcommand, from the binary's own help text.
+---
+
+```text
+$ glossa --help
+Multi-framework localization tool: extract strings, translate missing entries, verify translations, and write locale catalogs.
+
+Usage: glossa [OPTIONS] <COMMAND>
+
+Commands:
+  init       Initialize the project configuration (glossa.json, or an existing lingo.json) with framework detection
+  extract    Extract translatable strings across any framework into the unified catalog
+  translate  Translate missing entries with the configured provider and check each result with the integrity gate
+  compile    Not implemented yet (accepts a target and exits with an error); use `codegen` for generated accessors
+  check      Check localization coverage and validate placeholders for CI/CD
+  diff       Show translation deltas and pending strings
+  pseudo     Generate pseudo-localized strings to test frontend UI clipping and UTF-8 support
+  sync       Sync lockfile translations into locale catalog files (JSON, YAML, PO, Fluent, Android XML, iOS, ARB, XLIFF)
+  bench      Run micro-benchmarks of the extraction, lockfile, gate and emitter code and print Glossa's own timings
+  mcp        Start the Model Context Protocol (MCP) server on stdio
+  lorelake   Push lockfile entries to an HTTP object store (default endpoint http://127.0.0.1:3910); only `push` is implemented
+  export     Export translation dataset for HuggingFace Hub (JSONL) or FLORES/WMT benchmarks (TSV)
+  codegen    Generate message accessor code with typed slot parameters (TypeScript or Rust)
+  visual     Launch the in-context visual editor (default port 3920)
+  import     Detect and import locale settings from Lingo.dev, Inlang, Tolgee, Crowdin, Lokalise or i18next config files
+  help       Print this message or the help of the given subcommand(s)
+
+Options:
+  -d, --dir <DIR>  [default: .]
+  -h, --help       Print help
+  -V, --version    Print version
+```
+
+## Options per command
+
+```text
+init       [-f framework] [-l locales] [-f format]
+extract    [-o output]
+translate  [-l locales] [-p provider] [--dry-run]
+check      [--ci] [-f text|github|json]
+sync       (no options)
+codegen    [-t ts|rust] [-o output]
+import     [-f lingo|inlang|tolgee|crowdin|lokalise|i18next]
+export     -l <locale> [-f hf|jsonl|tsv] [-o output]
+pseudo     [-l locale]
+visual     [-p port]
+lorelake   [-a push] [-e endpoint] [-b bucket]
+bench      [-c count] [--spbench] [--json-output path]
+diff, mcp  (no options)
+compile    -t <target> [-i]
+```
+
+`-d, --dir` on the top-level command runs any subcommand against another directory.
+
+## Related
+
+- [Configuration](/reference/config) for `glossa.json`.
+- [Workflow](/workflow/extract) for what each command does to the lockfile.

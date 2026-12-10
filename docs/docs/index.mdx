@@ -1,0 +1,47 @@
+---
+title: glossa
+description: "Extract translatable strings, translate them through a provider, check every translation, and write locale catalogs."
+---
+
+glossa is a Rust command-line tool that finds the translatable strings in your code, translates the missing ones through a provider you choose, checks each translation, and writes locale files.
+
+```text
+extract → translate (provider) → check (integrity gate) → sync (locale files) → codegen (typed accessors)
+```
+
+It installs two binaries, `glossa` and `lingo`, which are the same program. Every string gets a 64-bit id from its content, so the same text found in a React file and a Vue file is one entry, and merging two lockfiles gives the same result in any order.
+
+Early software: version 0.1.0, with no stability guarantee. Extraction is pattern-based, so check its output on your own code.
+
+<CardGroup cols={2}>
+  <Card title="Get started" href="/getting-started/overview" icon="rocket">
+    The workflow and what each step writes.
+  </Card>
+  <Card title="Install" href="/getting-started/install" icon="download">
+    `cargo install`, the Docker file, and the two binary names.
+  </Card>
+  <Card title="Quickstart" href="/getting-started/quickstart" icon="play">
+    Init, extract, translate, sync and codegen on a small project.
+  </Card>
+  <Card title="CLI reference" href="/cli" icon="terminal">
+    Every subcommand from `glossa --help`.
+  </Card>
+  <Card title="Configuration" href="/reference/config" icon="settings">
+    `glossa.json`, providers and API keys.
+  </Card>
+  <Card title="Limits" href="/limits" icon="alert-triangle">
+    What it does not check, and what is incomplete.
+  </Card>
+</CardGroup>
+
+## Quick start
+
+```sh
+cargo install --git https://github.com/webfold-ai/glossa glossa
+glossa init --locales es,fr,de,ja
+glossa extract && glossa check --ci
+glossa translate --provider anthropic --locales es,fr,de
+glossa sync
+```
+
+`glossa check --ci` exits 1 if translations are missing. The [quickstart](/getting-started/quickstart) walks the same flow with the output of each command.

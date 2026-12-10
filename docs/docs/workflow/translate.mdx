@@ -1,0 +1,37 @@
+---
+title: Translate
+description: Choose a provider, translate the missing entries, and pass the integrity gate.
+---
+
+```sh
+glossa translate [--locales es,fr] [--provider anthropic] [--dry-run]
+```
+
+`translate` sends the entries that are missing for the requested locales to a provider:
+
+| provider | notes |
+|---|---|
+| `anthropic` | reads `ANTHROPIC_API_KEY` |
+| `openai` | reads `OPENAI_API_KEY` |
+| `deepseek` | reads its API key from the environment |
+| `ollama` | a local server |
+| `offline` | rule-based, for tests; no network call |
+
+Before text leaves the machine, emails, phone numbers, IP addresses and card numbers are replaced with placeholders and restored afterwards.
+
+`--dry-run` lists what would be translated without calling the provider.
+
+## The integrity gate
+
+Each result is checked before it is stored:
+
+- `{slots}` must match the source.
+- Numbered tags `<0>...</0>` must be balanced and in order.
+- Script and event-handler markup is rejected.
+- Protected glossary terms must not change.
+
+A rejected translation is reported with its reason and is not stored, so the next run retries it.
+
+## What it does not do
+
+It checks structure, not meaning. A fluent, wrong translation that keeps its slots passes. The glossary field in the config is not applied by the command line yet.

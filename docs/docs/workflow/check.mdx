@@ -1,0 +1,23 @@
+---
+title: Check
+description: Fail a build when a locale is missing a translation.
+---
+
+```sh
+glossa check [--ci] [--format text|github|json]
+```
+
+`check` reports every configured locale with a missing translation. `--ci` turns that into a failing exit code (1) and emits GitHub Actions annotations, so it can be the last step of a pull request. `--format github` gives the annotations without the CI exit behaviour, and `--format json` gives a machine-readable report.
+
+Example with a fresh lockfile:
+
+```text
+$ glossa check --ci
+::error title=Missing Translation [es]::Missing translation for "Save"
+...
+❌ CI Check Failed: 8 translations are missing across ["es", "fr"]!
+$ echo $?
+1
+```
+
+Related commands: `glossa diff` shows the delta and pending strings, and `glossa pseudo` generates pseudo-localized strings to test UI clipping and UTF-8 handling.

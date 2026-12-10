@@ -1,0 +1,25 @@
+---
+title: Install
+description: Install from the repository with Cargo, and the two binary names.
+---
+
+```sh
+cargo install --git https://github.com/webfold-ai/glossa glossa
+```
+
+The crate installs two binaries, `glossa` and `lingo`, which are the same program. The repository also ships a `Dockerfile` and an `action.yml` if you want it in a container or as a GitHub Action.
+
+## Requirements
+
+- A Rust toolchain.
+- A provider API key only if you translate through a hosted provider. `offline` needs none.
+
+## Verify
+
+```sh
+glossa --version
+```
+
+```text
+glossa 0.1.0
+```
