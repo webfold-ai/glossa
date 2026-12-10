@@ -1,0 +1,16 @@
+---
+title: Extract
+description: What the extractor scans, and how the lockfile is keyed.
+---
+
+```sh
+glossa extract [-o output]
+```
+
+The extractor walks the `include` globs and skips the `exclude` globs from `glossa.json`. It understands React, Vue, Svelte, HTML-like templates, Markdown, common translation calls in several languages, and the catalog formats it can also emit.
+
+Every string is stored once in the lockfile, keyed by a 64-bit hash of its content. That is why the same text in a React file and a Vue file is one entry, and why merging two lockfiles gives the same result in any order.
+
+Extraction is pattern-based. It finds the calls and tags it knows; it does not type-check your code, and a string built at runtime is not found. Check its output on your own code.
+
+`-o` writes to a different lockfile path.

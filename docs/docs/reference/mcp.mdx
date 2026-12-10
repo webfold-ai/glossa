@@ -1,0 +1,47 @@
+---
+title: MCP server
+description: Give an AI coding assistant the extractor, the gate and the status through Model Context Protocol.
+---
+
+```sh
+glossa mcp
+```
+
+Starts a JSON-RPC 2.0 server over standard input/output. Add it to an MCP client configuration (for example `~/.cursor/mcp.json` or `claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "glossa": {
+      "command": "glossa",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+## Tools
+
+| tool | arguments | what it does |
+|---|---|---|
+| `extract_strings` | `code`, `format` (`jsx`, `vue`, `svelte`, `html`, `md`, `json`), optional `file_path` | Extracts translatable strings and their slots from a snippet. |
+| `translate_string` | `text`, `target_locale` | Translates one string and runs the integrity gate. The server uses the built-in `offline` provider, a rule-based development provider, not a real translation model. |
+| `compile_component` | `key`, `text`, `target_framework` (`react`, `vue`, `svelte`, `solid`) | Returns the framework call (for example a `t()` or `<Trans>` call) for a string. |
+| `get_status` | optional `dir` | Lockfile entries, target locales, pending translations, the configured provider and the lockfile version. |
+
+## Assistant rules
+
+Add rules to the instructions file your assistant reads (`.cursorrules`, `CLAUDE.md`, …):
+
+```markdown
+# Localization
+
+- Do not hardcode user-facing strings in UI components; use the project's localization accessor.
+- Run `glossa extract` after adding strings, and `glossa check --ci` before finishing.
+- When writing translations, keep slots (`{user}`, `{count}`) and numbered tags (`<0>...</0>`)
+  exactly as in the source text.
+```
+
+## The visual editor
+
+`glossa visual` launches an in-context editor on `127.0.0.1:3920` (`-p` changes the port).

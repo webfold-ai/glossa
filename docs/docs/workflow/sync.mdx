@@ -1,0 +1,32 @@
+---
+title: Sync and codegen
+description: Write the locale catalogs, then generate typed accessors.
+---
+
+## Sync
+
+```sh
+glossa sync
+```
+
+```text
+Synchronized all locale files from lockfile.
+```
+
+Writes the translations from the lockfile into the locale catalogs, in the configured format and directory. Supported formats: JSON, YAML, PO, Fluent, Android XML, iOS `.strings`, Flutter ARB, Properties, XLIFF and CSV.
+
+## Codegen
+
+```sh
+glossa codegen [--target ts|rust] [-o output]
+```
+
+Generates typed message accessors with slot parameters. The TypeScript default is `src/i18n/messages.ts`, the Rust default `src/i18n/messages.rs`.
+
+```text
+$ glossa codegen --target ts
+Generated message accessors at $PWD/src/i18n/messages.ts
+   Total catalog functions: 8
+```
+
+`glossa compile` is not implemented: it accepts a target and exits with an error. Use `codegen`.

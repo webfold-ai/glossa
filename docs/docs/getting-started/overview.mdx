@@ -1,0 +1,36 @@
+---
+title: Overview
+description: The lockfile model, the five steps, and the integrity gate.
+---
+
+## The lockfile is the source of truth
+
+`glossa extract` scans your sources and catalogs and writes every string it finds to a lockfile: `glossa.lock`, or `lingo.lock` if that already exists. Each string's id is a 64-bit hash of its content, so identical text from different frameworks collapses to one entry, and merging lockfiles is order-independent.
+
+Translations live in the lockfile too. `glossa sync` is what writes them out to the locale catalogs, and `glossa codegen` is what turns them into typed accessors.
+
+## The five steps
+
+| step | command | writes |
+|---|---|---|
+| Init | `glossa init` | `glossa.json` (or imports an existing `lingo.json`) |
+| Extract | `glossa extract` | the lockfile |
+| Translate | `glossa translate` | translations in the lockfile |
+| Check | `glossa check` | nothing; exits non-zero in CI when keys are missing |
+| Sync | `glossa sync` | locale files (JSON, YAML, PO, Fluent, Android XML, iOS, ARB, XLIFF, …) |
+| Codegen | `glossa codegen` | TypeScript or Rust message accessors |
+
+## The integrity gate
+
+Every translation passes a gate before it is stored. It rejects a translation that:
+
+- drops or adds a `{slot}`,
+- unbalances or reorders numbered tags like `<0>...</0>`,
+- contains script or event-handler markup,
+- changes a protected glossary term.
+
+A rejected translation is reported with the reason, so it can be regenerated.
+
+## Privacy
+
+Before text leaves your machine for a provider, emails, phone numbers, IP addresses and card numbers are swapped for placeholders, and put back afterwards. The `offline` provider is rule-based and makes no network call at all.

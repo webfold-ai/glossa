@@ -1,0 +1,13 @@
+---
+title: Limits
+description: What glossa does not check, and which commands are incomplete.
+---
+
+- **Early software.** Version 0.1.0, with no stability guarantee.
+- **Extraction is pattern-based.** It finds known calls and tags; it does not type-check code and cannot find a string built at runtime. Check its output on your own code.
+- **The gate checks structure, not meaning.** It catches dropped slots, unbalanced tags, script markup and changed glossary terms. It does not judge whether a translation is correct.
+- **The glossary field is not applied by the command line yet.** A translation-memory module exists in the library and the CLI does not use it.
+- **Two commands are incomplete.** `glossa compile` exits with an error (use `glossa codegen`), and `glossa lorelake` supports only `--action push`.
+- **The offline provider is not a translator.** It is a rule-based development provider, used by the MCP server and for tests.
+- **`glossa bench` measures glossa itself.** No results are published and no other tool is compared.
+- **The tests use fixed fixtures.** They do not show behaviour on code they do not cover.

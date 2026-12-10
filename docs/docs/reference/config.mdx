@@ -1,0 +1,49 @@
+---
+title: Configuration
+description: glossa.json, providers, and where API keys come from.
+---
+
+`glossa init` writes `glossa.json`; if `lingo.json` exists it imports it instead. A generated config for a project with no framework:
+
+```json
+{
+  "source_locale": "en",
+  "target_locales": ["es", "fr"],
+  "include": ["src/**/*.{tsx,jsx,vue,svelte,html,md,json}"],
+  "exclude": ["node_modules/**", "dist/**", ".next/**", "target/**"],
+  "framework": null,
+  "provider": "offline",
+  "output_format": "json",
+  "locales_dir": "locales"
+}
+```
+
+| key | meaning |
+|---|---|
+| `source_locale` | the language the strings are written in |
+| `target_locales` | the locales `check`, `translate` and `sync` work over |
+| `include` / `exclude` | globs the extractor walks |
+| `framework` | detected or set framework, or `null` |
+| `provider` | default translation provider |
+| `output_format` | catalog format `sync` writes |
+| `locales_dir` | where the catalogs live |
+
+## Providers and keys
+
+| provider | configuration |
+|---|---|
+| `anthropic` | `ANTHROPIC_API_KEY` |
+| `openai` | `OPENAI_API_KEY` |
+| `deepseek` | its API key in the environment |
+| `ollama` | a local Ollama server |
+| `offline` | none; rule-based, for tests |
+
+Keys are read from the environment, not stored in `glossa.json`.
+
+## Importing another tool's config
+
+```sh
+glossa import [--from lingo|inlang|tolgee|crowdin|lokalise|i18next]
+```
+
+It copies locale settings from those tools' config files. It does not move translation data.
