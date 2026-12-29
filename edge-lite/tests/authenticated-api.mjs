@@ -17,6 +17,16 @@ await status(api.fetch(req({...pair,glossary:{x:'y'}}),env),400);await status(ap
 await status(api.fetch(req({source:'x'.repeat(8193),translation:'y'}),env),413);
 await status(api.fetch(req({source:'',translation:'x'}),env),400);
 await status(api.fetch(new Request('https://example.invalid/healthz'),env),200);
+const raw=(body)=>new Request(url,{method:'POST',headers:{'content-type':'application/json','x-api-key':key},body});
+for(const body of [
+ String.raw`{"source":"x","source":"y","translation":"y"}`,
+ String.raw`{"source":"x","sourc\u0065":"y","translation":"y"}`,
+ String.raw`{"items":[],"items":[{"source":"x","translation":"x"}]}`,
+ String.raw`{"items":[{"source":"x","translation":"x","translatio\u006e":"y"}]}`,
+ '{"source":','{"source":{},"translation":"x"}',
+ new Uint8Array([123,34,115,111,117,114,99,101,34,58,34,255,34,125])
+]) await status(api.fetch(raw(body),env),400);
+await status(api.fetch(raw(JSON.stringify({source:'literal "source":, { }',translation:'literal "source":, { }'})),env),200);
 const fixtures=[
  ['Hello {name}','Hola {name}'],['{name} {count}','{name}'],['{name}','{name} {extra}'],['{name} {name}','{name}'],
  ['<0>x</0><1>y</1>','<1>x</1><0>y</0>'],['<0>x','<0>y'],['<0>x</0>','<0>y</1>'],['Hello','javascript: text']

@@ -12,12 +12,41 @@ async function authenticated(req,key){
  const [a,b]=await Promise.all([value,key].map(async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)))));
  let diff=0;for(let i=0;i<32;i++)diff|=a[i]^b[i];return diff===0;
 }
+// JSON.parse discards duplicate members. Inspect decoded key names before decoding
+// the bounded payload; the final JSON.parse remains the grammar authority.
+function uniqueJson(text){
+ const stack=[];let i=0;
+ while(i<text.length){
+  const c=text[i++];
+  if(c==='"'){
+   const start=i-1;let closed=false;
+   while(i<text.length){const ch=text[i++];if(ch==='\\'){i++;continue}if(ch==='"'){closed=true;break}}
+   if(!closed)throw Error('invalid');
+   const top=stack.at(-1);
+   if(top?.keys&&top.key){
+    const k=JSON.parse(text.slice(start,i));
+    if(top.keys.has(k))throw Error('invalid');
+    top.keys.add(k);top.key=false;
+   }
+  }else if(c==='{'||c==='['){
+   if(stack.length>=3)throw Error('invalid');
+   stack.push({keys:c==='{'?new Set():null,key:c==='{'});
+  }else if(c==='}'||c===']'){
+   const top=stack.pop();
+   if(!top||Boolean(top.keys)!==(c==='}'))throw Error('invalid');
+  }else if(c===','&&stack.at(-1)?.keys){
+   stack.at(-1).key=true;
+  }
+ }
+ if(stack.length)throw Error('invalid');
+ return JSON.parse(text);
+}
 async function bounded(req){
  const n=req.headers.get('content-length');if(n!==null&&(!/^\d+$/.test(n)||Number(n)>MAX_REQUEST))throw Error('limit');
  if(!req.body)throw Error('invalid');
  const reader=req.body.getReader(),buf=new Uint8Array(MAX_REQUEST);let count=0;
  try{for(;;){const x=await reader.read();if(x.done)break;if(count+x.value.byteLength>MAX_REQUEST){await reader.cancel();throw Error('limit')}buf.set(x.value,count);count+=x.value.byteLength}}finally{reader.releaseLock()}
- return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,count)));
+ return uniqueJson(new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,count)));
 }
 const exact=(x,fields)=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.hasOwn(x,k));
 function prepare(body){
