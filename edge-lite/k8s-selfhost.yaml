@@ -1,0 +1,73 @@
+# Replace the image with your reviewed immutable digest and create the Secret separately.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glossa-integrity-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: glossa-integrity-api
+  template:
+    metadata:
+      labels:
+        app: glossa-integrity-api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: api
+        image: REPLACE_WITH_REVIEWED_IMAGE_DIGEST
+        env:
+        - name: GLOSSA_API_ENABLED
+          value: 'true'
+        - name: GLOSSA_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: glossa-integrity-api
+              key: api-key
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ['ALL']
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glossa-integrity-api
+spec:
+  type: ClusterIP
+  selector:
+    app: glossa-integrity-api
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: glossa-integrity-no-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: glossa-integrity-api
+  policyTypes: [Egress]
+  egress: []

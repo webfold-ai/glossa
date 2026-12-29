@@ -1,0 +1,5 @@
+*
+!api.mjs
+!server.mjs
+!glossa_edge.wasm
+!Dockerfile
