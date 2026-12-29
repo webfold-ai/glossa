@@ -24,6 +24,16 @@ await status(req({...pair,glossary:{x:'y'}}),400);await status(req({items:Array(
 await status(req({source:'x'.repeat(8193),translation:'y'}),413);
 await status(req({source:'',translation:'x'}),400);
 await status(mf.dispatchFetch('http://localhost/healthz'),200);
+const raw=(body)=>mf.dispatchFetch(url,{method:'POST',headers:{'content-type':'application/json','x-api-key':key},body});
+for(const body of [
+ String.raw`{"source":"x","source":"y","translation":"y"}`,
+ String.raw`{"source":"x","sourc\u0065":"y","translation":"y"}`,
+ String.raw`{"items":[],"items":[{"source":"x","translation":"x"}]}`,
+ String.raw`{"items":[{"source":"x","translation":"x","translatio\u006e":"y"}]}`,
+ '{"source":','{"source":{},"translation":"x"}',
+ new Uint8Array([123,34,115,111,117,114,99,101,34,58,34,255,34,125])
+]) await status(raw(body),400);
+await status(raw(JSON.stringify({source:'literal "source":, { }',translation:'literal "source":, { }'})),200);
 const fixtures=[
  ['Hello {name}','Hola {name}'],['{name} {count}','{name}'],['{name}','{name} {extra}'],['{name} {name}','{name}'],
  ['<0>x</0><1>y</1>','<1>x</1><0>y</0>'],['<0>x','<0>y'],['<0>x</0>','<0>y</1>'],['Hello','javascript: text']
